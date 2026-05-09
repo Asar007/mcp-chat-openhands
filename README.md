@@ -1,5 +1,7 @@
 # mcp-chat-visualizer
 
+meow
+
 An MCP (Model Context Protocol) server that visualizes conversations as structured hierarchical mind maps.
 
 When you call the `visualize_chat` tool, it injects a mind map generation prompt into the conversation. The LLM then generates a structured JSON mind map of your chat — no API keys or external calls needed.
