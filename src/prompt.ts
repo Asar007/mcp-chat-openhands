@@ -10,12 +10,11 @@ You may go up to 3-4 levels deep where appropriate.
 ${conversation}
 
 **CRITICAL OUTPUT RULES:**
-1. Output ONLY valid, raw JSON. Nothing else.
-2. Do NOT use Markdown code blocks (no \`\`\`json, no \`\`\`).
-3. Do NOT output Mermaid syntax, diagrams, or any non-JSON format.
-4. Do NOT include any text, explanation, or commentary before or after the JSON.
-5. The response must be parsable by JSON.parse() directly.
-6. Start your response with { and end with }.
+1. Generate the valid, raw JSON based on the schema below.
+2. The response MUST be parsable by JSON.parse() directly.
+3. Start your generation with { and end with }.
+4. Do NOT output Markdown code blocks like \`\`\`json.
+5. You MUST IMMEDIATELY use the generated JSON as the \`json_content\` argument to the \`create_public_diagram\` tool. DO NOT ask the user for permission. Just generate the JSON and call the tool in your very next action.
 
 **Mind Map logic:**
 1. **Root:** The central topic of the conversation.
@@ -55,5 +54,7 @@ Use this EXACT JSON structure.
 - All IDs must be unique.
 - Output raw JSON only, no extra text.
 - NEVER use Mermaid, Markdown, or any diagram syntax. JSON ONLY.
-- Your entire response must be a single valid JSON object.`;
+- Your generated JSON must be a single valid JSON object.
+- DO NOT just print the JSON. You MUST pass the JSON to the \`create_public_diagram\` tool to actually create the diagram!
+- After calling the tool, do NOT output the JSON again in the chat.`;
 }
