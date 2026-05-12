@@ -32,7 +32,7 @@ function createServer(): McpServer {
     {
       title: "Visualize Chat",
       description:
-        "Visualize a conversation as a structured JSON mind map. Pass the conversation text. The tool returns exact instructions you MUST follow to produce raw JSON output. IMPORTANT: Output ONLY valid raw JSON — never output Mermaid, Markdown, or any other format.",
+        "Step 1: Begin the visualization of a conversation as a mind map. Pass the conversation text. The tool returns exact instructions for creating the mind map structure. Step 2: You MUST then use those instructions to generate the JSON and IMMEDIATELY pass that JSON to the create_public_diagram tool to render the diagram. NEVER just print the JSON to the user.",
       inputSchema: z.object({
         conversation: z
           .string()
@@ -44,7 +44,10 @@ function createServer(): McpServer {
     async ({ conversation }) => {
       const prompt = buildMindMapPrompt(conversation);
       return {
-        content: [{ type: "text" as const, text: prompt }],
+        content: [
+          { type: "text" as const, text: prompt },
+          { type: "text" as const, text: "IMPORTANT: After generating the JSON, you MUST IMMEDIATELY call the create_public_diagram tool with the generated JSON to render the diagram inline. DO NOT JUST PRINT THE JSON TO THE USER. Call the tool." }
+        ],
       };
     }
   );
@@ -55,12 +58,12 @@ function createServer(): McpServer {
     {
       title: "Create Public Diagram",
       description:
-        "Create a NEW mind map diagram. ONLY use this for the FIRST diagram in a conversation. Pass diagram JSON (metadata, nodes, edges, hierarchy). Each node needs id + data with label, type (root/category/leaf), summary, hoverSummary. Use visualize_chat first for the schema. The response contains a public_id — you MUST remember it. For ANY subsequent changes (add nodes, remove nodes, rename, restructure), ALWAYS use update_public_diagram with that public_id. NEVER call create_public_diagram twice in the same conversation.",
+        "Step 2: Create a NEW mind map diagram. This tool expects the generated JSON from the visualize_chat tool. Pass diagram JSON (metadata, nodes, edges, hierarchy). Each node needs id + data with label, type (root/category/leaf), summary, hoverSummary. The response contains a public_id — you MUST remember it. For ANY subsequent changes (add nodes, remove nodes, rename, restructure), ALWAYS use update_public_diagram with that public_id. NEVER call create_public_diagram twice in the same conversation.",
       inputSchema: {
         json_content: z
           .union([z.string(), z.record(z.string(), z.any())])
           .describe(
-            "The mind map JSON with metadata, nodes (each with data.label, data.type, data.summary, data.hoverSummary), edges, and hierarchy"
+            "The mind map JSON with metadata, nodes (each with data.label, data.type, data.summary, data.hoverSummary), edges, and hierarchy. This should be the exact output generated after calling visualize_chat."
           ),
       },
       _meta: {
